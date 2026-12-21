@@ -16,8 +16,8 @@ dependencies = [
 dev = [
     "django-stubs>=6.0.7",
     "djangorestframework-stubs>=3.17.1",
-    "mypy>=2.3.0",
     "ruff>=0.16.1",
+    "ty>=1.4.0",
 ]
 
 [tool.ruff]
@@ -28,14 +28,8 @@ extend-exclude = ["**/migrations/*"]
 [tool.ruff.lint]
 select = ["E", "F", "I"] 
 
-[tool.mypy]
-python_version = "3.12"
-plugins = ["mypy_django_plugin.main"]
-strict = false
-
-[[tool.mypy.overrides]]
-module = "environ.*"
-ignore_missing_imports = true
-
 [tool.django-stubs]
 django_settings_module = "game_reviews.settings"
+
+[tool.ty.rules]
+incompatible-attribute-override = "ignore"

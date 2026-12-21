@@ -11,8 +11,7 @@ VERIFIED_USER_ROLE = "verified_user"
 
 class CustomUserManager(BaseUserManager):
     def create_user(self, email, username, password=None, **extra_fields):
-        """Create and save a user with the given email, username,
-        nickname, and password."""
+        """Create and save a user with the given email, username, and password."""
         # Convert email to lowercase on user creation
         email = self.normalize_email(email).lower()
 
@@ -58,8 +57,7 @@ class Role(models.Model):
 class CustomUser(AbstractBaseUser, PermissionsMixin):
     """Email as login for identification, password for authentication,
     role for authorization in Role-Based Access Control system.
-    Nickname is used as a non-unique public display name,
-    while username is a unique user identifier visible to other users.
+    Username is a unique user identifier visible to other users.
     """
 
     email = models.EmailField(unique=True, max_length=254)
@@ -79,8 +77,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     REQUIRED_FIELDS = ["username"]
 
     def save(self, *args, **kwargs):
-        """Save the current instance. Enforce business rules
-        such as assingning the base user role."""
+        """Save the current instance and assing the base user role."""
 
         if not self.pk and not self.role_id:
             self.role = Role.objects.get(name=BASE_USER_ROLE)
