@@ -1,9 +1,6 @@
-from django.contrib.auth import get_user_model  #
 from django.http import Http404
 from rest_framework import status
-from rest_framework.permissions import (  #
-    IsAuthenticatedOrReadOnly,
-)
+from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.authentication import JWTAuthentication
@@ -11,14 +8,11 @@ from rest_framework_simplejwt.authentication import JWTAuthentication
 from .models import Review
 from .serializers import ReviewReadSerializer, ReviewWriteSerializer
 
-User = get_user_model()  #
-
 
 class AllReviews(APIView):
     """Provide GET and POST methods to retrieve a collection of reviews
     and create a new review instance."""
 
-    # TODO: Disable auth for testing
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticatedOrReadOnly]
 
@@ -30,10 +24,7 @@ class AllReviews(APIView):
     def post(self, request):
         serializer = ReviewWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        # TODO: Disable auth for testing
-        # review = serializer.save(author=request.user.id)
-        temp_user = User.objects.first()  #
-        review = serializer.save(author=temp_user)  #
+        review = serializer.save(author=request.user)
         return Response(
             ReviewReadSerializer(review).data, status=status.HTTP_201_CREATED
         )
@@ -43,7 +34,6 @@ class ReviewDetail(APIView):
     """Provide GET, PUT/PATCH and DELETE methods to retrieve,
     update, or delete a review instance."""
 
-    # TODO: Disable auth for testing
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticatedOrReadOnly]
 
