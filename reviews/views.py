@@ -1,6 +1,6 @@
 from django.shortcuts import get_object_or_404, redirect, render
 
-from users.services import check_user_permission
+from users.services.permissions import check_user_permission
 
 from .forms import ReviewCreationForm
 from .models import Review

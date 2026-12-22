@@ -1,3 +1,3 @@
-app_name = "api_users"
+app_name = "api_urls"
 
 urlpatterns = []

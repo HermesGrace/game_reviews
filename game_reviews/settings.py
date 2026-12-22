@@ -1,4 +1,5 @@
 import os
+from datetime import timedelta
 from pathlib import Path
 
 import environ
@@ -7,6 +8,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Initialize environment parser
 # If running locally without Docker, read .env file
+# (in case of SQLite development)
 # Docker Compose environment variables take priority inside containers
 env = environ.Env()
 environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
@@ -27,7 +29,9 @@ DATABASES = {
 }
 
 INSTALLED_APPS = [
+    # REST API framework
     "rest_framework",
+    "rest_framework_simplejwt.token_blacklist",
     # Local apps (placed first to override core templates)
     "reviews",
     "users",
@@ -42,7 +46,18 @@ INSTALLED_APPS = [
 ]
 
 REST_FRAMEWORK = {
+    "DEFAULT_AUTHENTICATION_CLASSES": (
+        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "rest_framework.authentication.SessionAuthentication",
+    ),
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
+}
+
+SIMPLE_JWT = {
+    "ACCESS_TOKEN_LIFETIME": timedelta(minutes=15),
+    "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
+    "ROTATE_REFRESH_TOKENS": True,
+    "BLACKLIST_AFTER_ROTATION": True,
 }
 
 MIDDLEWARE = [
@@ -95,7 +110,6 @@ USE_I18N = True
 USE_TZ = True
 
 # Required for Django admin to work correctly
-# TODO: Switch static files logic to Nginx container
 STATIC_URL = "static/"
 STATICFILES_DIRS = [os.path.join(BASE_DIR, "static")]
 STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")

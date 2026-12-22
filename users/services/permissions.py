@@ -1,4 +1,4 @@
-from .models import VERIFIED_USER_ROLE, CustomUser, Role
+from users.models import VERIFIED_USER_ROLE, CustomUser, Role
 
 __all__ = [
     "get_user_role",

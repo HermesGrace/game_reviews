@@ -6,7 +6,7 @@ from django.urls import reverse_lazy
 
 from .decorators import anonymous_only
 from .forms import CustomUserCreationForm, CustomUserLoginForm
-from .services import verify_user_account
+from .services.permissions import verify_user_account
 
 
 class CustomLoginView(auth_views.LoginView):
