@@ -37,32 +37,32 @@ class ReviewDetail(APIView):
     authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticatedOrReadOnly]
 
-    def get_object(self, review_id):
+    def get_object(self, review_id: int):
         try:
             return Review.objects.select_related("author", "game").get(pk=review_id)
         except Review.DoesNotExist:
             raise Http404
 
-    def get(self, request, review_id):
+    def get(self, request, review_id: int):
         review = self.get_object(review_id)
         serializer = ReviewReadSerializer(review)
         return Response(serializer.data)
 
-    def put(self, request, review_id):
+    def put(self, request, review_id: int):
         review = self.get_object(review_id)
         serializer = ReviewWriteSerializer(review, data=request.data)
         serializer.is_valid(raise_exception=True)
         updated_review = serializer.save()
         return Response(ReviewReadSerializer(updated_review).data)
 
-    def patch(self, request, review_id):
+    def patch(self, request, review_id: int):
         review = self.get_object(review_id)
         serializer = ReviewWriteSerializer(review, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         updated_review = serializer.save()
         return Response(ReviewReadSerializer(updated_review).data)
 
-    def delete(self, request, review_id):
+    def delete(self, request, review_id: int):
         review = self.get_object(review_id)
         review.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

@@ -1,3 +1,13 @@
+from django.urls import path
+
+from .api_views.users import (
+    CurrentUserProfileRead,
+    PublicUserProfileRead,
+)
+
 app_name = "api_urls"
 
-urlpatterns = []
+urlpatterns = [
+    path("me/", CurrentUserProfileRead.as_view(), name="my_profile"),
+    path("<int:user_id>/", PublicUserProfileRead.as_view(), name="other_profile"),
+]

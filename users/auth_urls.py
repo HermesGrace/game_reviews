@@ -5,7 +5,7 @@ from rest_framework_simplejwt.views import (
     TokenRefreshView,
 )
 
-from .api_views.auth import UserRegister
+from .api_views.auth import UserDeleteAccount, UserRegister
 
 app_name = "api_auth"
 
@@ -14,4 +14,5 @@ urlpatterns = [
     path("token/", TokenObtainPairView.as_view(), name="token_obtain_pair"),
     path("token/refresh/", TokenRefreshView.as_view(), name="token_refresh"),
     path("logout/", TokenBlacklistView.as_view(), name="logout"),
+    path("delete_account/", UserDeleteAccount.as_view(), name="delete_account"),
 ]
