@@ -1,9 +1,11 @@
 from django.http import Http404
 from rest_framework import status
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.authentication import JWTAuthentication
+
+from users.services.permissions import check_user_is_verified
 
 from .models import Review
 from .serializers import ReviewReadSerializer, ReviewWriteSerializer
@@ -13,7 +15,6 @@ class AllReviews(APIView):
     """Provide GET and POST methods to retrieve a collection of reviews
     and create a new review instance."""
 
-    authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get(self, request):
@@ -22,6 +23,11 @@ class AllReviews(APIView):
         return Response(serializer.data)
 
     def post(self, request):
+        if not check_user_is_verified(request.user):
+            raise PermissionDenied(
+                detail="Only verified users can perform this action."
+            )
+
         serializer = ReviewWriteSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         review = serializer.save(author=request.user)
@@ -34,7 +40,6 @@ class ReviewDetail(APIView):
     """Provide GET, PUT/PATCH and DELETE methods to retrieve,
     update, or delete a review instance."""
 
-    authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get_object(self, review_id: int):
@@ -49,6 +54,10 @@ class ReviewDetail(APIView):
         return Response(serializer.data)
 
     def put(self, request, review_id: int):
+        if not check_user_is_verified(request.user):
+            raise PermissionDenied(
+                detail="Only verified users can perform this action."
+            )
         review = self.get_object(review_id)
         serializer = ReviewWriteSerializer(review, data=request.data)
         serializer.is_valid(raise_exception=True)
@@ -56,6 +65,10 @@ class ReviewDetail(APIView):
         return Response(ReviewReadSerializer(updated_review).data)
 
     def patch(self, request, review_id: int):
+        if not check_user_is_verified(request.user):
+            raise PermissionDenied(
+                detail="Only verified users can perform this action."
+            )
         review = self.get_object(review_id)
         serializer = ReviewWriteSerializer(review, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
@@ -63,6 +76,14 @@ class ReviewDetail(APIView):
         return Response(ReviewReadSerializer(updated_review).data)
 
     def delete(self, request, review_id: int):
+        if not check_user_is_verified(request.user):
+            raise PermissionDenied(
+                detail="Only verified users can perform this action."
+            )
+
         review = self.get_object(review_id)
+        if not request.user.id == review.author.id:
+            raise PermissionDenied(detail="Users can only delete their own reviews.")
+
         review.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)

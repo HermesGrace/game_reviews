@@ -74,6 +74,9 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
 
     email = models.EmailField(unique=True, max_length=254)
 
+    is_verified = models.BooleanField(default=False)
+
+    # TODO: Delete this field after refactoring
     role = models.ForeignKey(
         Role, on_delete=models.PROTECT, null=False, related_name="users"
     )

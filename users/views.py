@@ -6,7 +6,7 @@ from django.urls import reverse_lazy
 
 from .decorators import anonymous_only
 from .forms import CustomUserCreationForm, CustomUserLoginForm
-from .services.permissions import verify_user_account
+from .services.permissions import change_user_role
 
 
 class CustomLoginView(auth_views.LoginView):
@@ -33,7 +33,7 @@ def profile_view(request):
 
 @login_required
 def verify_account(request):
-    verify_user_account(request.user.id)
+    change_user_role(request.user.id)
     return render(request, "users/verify_account.html")
 
 

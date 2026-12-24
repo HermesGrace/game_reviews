@@ -13,6 +13,7 @@ class CustomUserAdmin(UserAdmin):
     list_display = [
         "username",
         "email",
+        "is_verified",
         "role",
         "is_active",
         "is_superuser",
@@ -24,7 +25,7 @@ class CustomUserAdmin(UserAdmin):
     fieldsets = [
         (
             "Authentication and authorization",
-            {"fields": ["email", "password", "role"]},
+            {"fields": ["email", "password", "is_verified", "role"]},
         ),
         (
             "Personal information",

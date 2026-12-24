@@ -1,9 +1,8 @@
 from django.contrib.auth import get_user_model
 from rest_framework import status
-from rest_framework.permissions import IsAuthenticated
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from rest_framework_simplejwt.authentication import JWTAuthentication
 
 from users.serializers.auth import ChangePasswordSerializer, UserRegisterSerializer
 from users.services.tokens import create_tokens, revoke_all_tokens
@@ -14,6 +13,8 @@ User = get_user_model()
 class UserRegister(APIView):
     """Receive JSON with email, username and password, create user after validation
     and return access and refresh tokens."""
+
+    permission_classes = [AllowAny]
 
     def post(self, request):
         serializer = UserRegisterSerializer(data=request.data)
@@ -32,7 +33,6 @@ class UserRegister(APIView):
 class UserDeleteAccount(APIView):
     """Extract user from request and delete him from database."""
 
-    authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     def delete(self, request):
@@ -45,7 +45,6 @@ class UserDeleteAccount(APIView):
 class ChangePassword(APIView):
     """Change user password to new one."""
 
-    authentication_classes = [JWTAuthentication]
     permission_classes = [IsAuthenticated]
 
     def post(self, request):

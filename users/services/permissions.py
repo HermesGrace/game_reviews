@@ -1,12 +1,31 @@
 from users.models import VERIFIED_USER_ROLE, CustomUser, Role
 
 __all__ = [
+    "verify_user_account",
     "get_user_role",
     "check_user_permission",
-    "verify_user_account",
+    "change_user_role",
 ]
 
 
+def verify_user_account(user_id: int) -> bool:
+    """Set user's is_verified field to True."""
+    try:
+        user = CustomUser.objects.get(pk=user_id)
+        user.is_verified = True
+        user.save(update_fields=["is_verified"])
+        return True
+    except user.DoesNotExist:
+        return False
+
+
+def check_user_is_verified(user: CustomUser):
+    """Manually check the is_verified field on a user object."""
+
+    return bool(getattr(user, "is_verified", False))
+
+
+# TODO: Delete after refactoring RBAC-system
 def get_user_role(user_id: int) -> str | None:
     """Get the string name of the user's role."""
     try:
@@ -17,7 +36,8 @@ def get_user_role(user_id: int) -> str | None:
         return None
 
 
-def verify_user_account(user_id: int) -> bool:
+# TODO: Delete afrer refactoring RBAC-system
+def change_user_role(user_id: int) -> bool:
     """Upgrade user's role to 'verified_user'"""
     try:
         user = CustomUser.objects.get(id=user_id)
@@ -30,6 +50,7 @@ def verify_user_account(user_id: int) -> bool:
         return False
 
 
+# TODO: Delete after refactoring RBAC-system
 def check_user_permission(user_id: int, perm_codename: str) -> bool:
     """Check if the user has a specific permission."""
     try:
