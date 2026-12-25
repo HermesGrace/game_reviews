@@ -82,6 +82,7 @@ class CustomUser(AbstractBaseUser, PermissionsMixin):
     )
 
     username = models.CharField(unique=True, max_length=64)
+    bio = models.CharField(max_length=100, blank=True, default="")
 
     is_active = models.BooleanField(default=True)
     is_staff = models.BooleanField(default=False)

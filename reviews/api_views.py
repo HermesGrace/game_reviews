@@ -1,6 +1,7 @@
 from django.http import Http404
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.permissions import IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -18,9 +19,15 @@ class AllReviews(APIView):
     permission_classes = [IsAuthenticatedOrReadOnly]
 
     def get(self, request):
-        reviews = Review.objects.select_related("author", "game").all()
-        serializer = ReviewReadSerializer(reviews, many=True)
-        return Response(serializer.data)
+        reviews = (
+            Review.objects.select_related("author", "game").all().order_by("created_at")
+        )
+
+        paginator = PageNumberPagination()
+        page = paginator.paginate_queryset(reviews, request)
+
+        serializer = ReviewReadSerializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)
 
     def post(self, request):
         if not check_user_is_verified(request.user):
@@ -51,7 +58,7 @@ class ReviewDetail(APIView):
     def get(self, request, review_id: int):
         review = self.get_object(review_id)
         serializer = ReviewReadSerializer(review)
-        return Response(serializer.data)
+        return Response(serializer.data, status.HTTP_200_OK)
 
     def put(self, request, review_id: int):
         if not check_user_is_verified(request.user):
@@ -62,7 +69,7 @@ class ReviewDetail(APIView):
         serializer = ReviewWriteSerializer(review, data=request.data)
         serializer.is_valid(raise_exception=True)
         updated_review = serializer.save()
-        return Response(ReviewReadSerializer(updated_review).data)
+        return Response(ReviewReadSerializer(updated_review).data, status.HTTP_200_OK)
 
     def patch(self, request, review_id: int):
         if not check_user_is_verified(request.user):
@@ -73,7 +80,7 @@ class ReviewDetail(APIView):
         serializer = ReviewWriteSerializer(review, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         updated_review = serializer.save()
-        return Response(ReviewReadSerializer(updated_review).data)
+        return Response(ReviewReadSerializer(updated_review).data, status.HTTP_200_OK)
 
     def delete(self, request, review_id: int):
         if not check_user_is_verified(request.user):
@@ -82,8 +89,23 @@ class ReviewDetail(APIView):
             )
 
         review = self.get_object(review_id)
-        if not request.user.id == review.author.id:
+        if request.user.id != review.author.id:
             raise PermissionDenied(detail="Users can only delete their own reviews.")
 
         review.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class CurrentUserReviews(APIView):
+    """Return all reviews created by current user."""
+
+    def get(self, request):
+        reviews = (
+            Review.objects.select_related("author", "game")
+            .filter(author=request.user)
+            .order_by("created_at")
+        )
+        paginator = PageNumberPagination()
+        page = paginator.paginate_queryset(reviews, request)
+        serializer = ReviewReadSerializer(page, many=True)
+        return paginator.get_paginated_response(serializer.data)

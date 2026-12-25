@@ -14,6 +14,8 @@ class CurrentUserProfileReadSerializer(serializers.ModelSerializer):
         fields = [
             "email",
             "username",
+            "is_verified",
+            "bio",
             "role",
         ]
         read_only_fields = fields
@@ -26,5 +28,13 @@ class PublicUserProfileReadSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = User
-        fields = ["username", "role"]
+        fields = ["username", "is_verified", "bio", "role"]
         read_only_fields = fields
+
+
+class UserProfileMinorUpdateSerializer(serializers.ModelSerializer):
+    """Serialize and update minor fields of a user's profile."""
+
+    class Meta:
+        model = User
+        fields = ["username", "bio"]

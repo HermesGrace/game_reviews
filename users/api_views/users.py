@@ -8,6 +8,7 @@ from rest_framework.views import APIView
 from users.serializers.users import (
     CurrentUserProfileReadSerializer,
     PublicUserProfileReadSerializer,
+    UserProfileMinorUpdateSerializer,
 )
 from users.services.permissions import verify_user_account
 
@@ -26,8 +27,8 @@ class SimpleVerifyUserAccount(APIView):
         return Response(status=status.HTTP_200_OK)
 
 
-class CurrentUserProfileRead(APIView):
-    """Return the authenticated user's account data."""
+class CurrentUserProfile(APIView):
+    """Read and partially update the authenticated user's profile."""
 
     permission_classes = [IsAuthenticated]
 
@@ -37,6 +38,16 @@ class CurrentUserProfileRead(APIView):
         return Response(
             CurrentUserProfileReadSerializer(user).data, status=status.HTTP_200_OK
         )
+
+    def patch(self, request):
+        user = request.user
+        serializer = UserProfileMinorUpdateSerializer(
+            user, data=request.data, partial=True
+        )
+        serializer.is_valid(raise_exception=True)
+        updated_user = serializer.save()
+
+        return Response(CurrentUserProfileReadSerializer(updated_user).data)
 
 
 class PublicUserProfileRead(APIView):

@@ -29,7 +29,7 @@ class CustomUserAdmin(UserAdmin):
         ),
         (
             "Personal information",
-            {"fields": ["username"]},
+            {"fields": ["username", "bio"]},
         ),
         (
             "Raw permissions",

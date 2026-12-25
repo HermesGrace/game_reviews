@@ -2,6 +2,7 @@ from users.models import VERIFIED_USER_ROLE, CustomUser, Role
 
 __all__ = [
     "verify_user_account",
+    "check_user_is_verified",
     "get_user_role",
     "check_user_permission",
     "change_user_role",
@@ -15,7 +16,7 @@ def verify_user_account(user_id: int) -> bool:
         user.is_verified = True
         user.save(update_fields=["is_verified"])
         return True
-    except user.DoesNotExist:
+    except CustomUser.DoesNotExist:
         return False
 
 
