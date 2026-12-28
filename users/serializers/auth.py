@@ -7,6 +7,22 @@ from rest_framework.exceptions import ValidationError
 User = get_user_model()
 
 
+def normalize_email(value: str) -> str:
+    """Make email to unified form"""
+    return value.strip().lower()
+
+
+def validate_user_password(value: str, user=None) -> str:
+    """Validate password using Django's validators,
+    user is optional argument needed for some validators.
+    """
+    try:
+        validate_password(value, user=None)
+    except DjangoValidationError as e:
+        raise serializers.ValidationError(e.messages)
+    return value
+
+
 class UserRegisterSerializer(serializers.ModelSerializer):
     """Serialize and validate email, username and password field for user creation."""
 
@@ -24,17 +40,10 @@ class UserRegisterSerializer(serializers.ModelSerializer):
         }
 
     def validate_email(self, value: str) -> str:
-        email = value.strip().lower()
-
-        return email
+        return normalize_email(value)
 
     def validate_password(self, value: str) -> str:
-        try:
-            validate_password(value)
-        except DjangoValidationError as e:
-            raise serializers.ValidationError(e.messages)
-
-        return value
+        return validate_user_password(value)
 
     def validate(self, attrs):
         email = attrs.get("email")
@@ -69,9 +78,26 @@ class ChangePasswordSerializer(serializers.Serializer):
 
     def validate_new_password(self, value: str) -> str:
         user = self.context["request"].user
-        try:
-            validate_password(value, user=user)
-        except DjangoValidationError as e:
-            raise serializers.ValidationError(e.messages)
+        return validate_user_password(value, user=user)
 
-        return value
+
+class PasswordResetRequestEmailSerializer(serializers.ModelSerializer):
+    """Serialize and validate email field."""
+
+    class Meta:
+        model = User
+        fields = ["email"]
+
+    def validate_email(self, value: str) -> str:
+        return normalize_email(value)
+
+
+class PasswordResetConfirmSerializer(serializers.Serializer):
+    """Serialize and validate without decodede uid"""
+
+    uid = serializers.CharField()
+    token = serializers.CharField()
+    new_password = serializers.CharField(write_only=True, max_length=128)
+
+    def validate_new_password(self, value: str) -> str:
+        return validate_user_password(value)

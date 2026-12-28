@@ -122,8 +122,11 @@ LOGOUT_REDIRECT_URL = "reviews:main_page"
 
 # Required for password reset emails to determine site domain name
 SITE_ID = 1
-# Sender email address in outgoing emails
-DEFAULT_FROM_EMAIL = "noreply@example.com"
-# Print emails to terminal during local runs
-# TODO: Move connection parameters to .env when switching to Celery
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+
+EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+EMAIL_HOST = env("EMAIL_HOST", default=" smtp.gmail.com")
+EMAIL_PORT = env.int("EMAIL_PORT", default=587)
+EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=True)
+EMAIL_HOST_USER = env("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD")
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER

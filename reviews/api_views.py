@@ -2,7 +2,7 @@ from django.http import Http404
 from rest_framework import status
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.pagination import PageNumberPagination
-from rest_framework.permissions import IsAuthenticatedOrReadOnly
+from rest_framework.permissions import IsAuthenticated, IsAuthenticatedOrReadOnly
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -98,6 +98,8 @@ class ReviewDetail(APIView):
 
 class CurrentUserReviews(APIView):
     """Return all reviews created by current user."""
+
+    permission_classes = [IsAuthenticated]
 
     def get(self, request):
         reviews = (

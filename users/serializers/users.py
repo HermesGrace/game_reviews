@@ -38,3 +38,10 @@ class UserProfileMinorUpdateSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = ["username", "bio"]
+
+
+class VerifyAccountConfirmSerializer(serializers.Serializer):
+    """Serialize uid and token fields."""
+
+    uid = serializers.CharField(write_only=True)
+    token = serializers.CharField(write_only=True)
